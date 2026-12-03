@@ -1,0 +1,90 @@
+NIMBUS - COMANDOS DE EJEMPLO Y PRUEBA EN VIVO
+Modulo de descarga C3S (Sprint 1) - Proyecto IDEAM
+Tomas Esteban Cuartas Feliciano - Equipo Nimbus
+====================================================================
+
+
+ANTES DE EMPEZAR (activar el entorno)
+--------------------------------------------------------------------
+
+cd ~/Desktop/Nimbus_IDEAM_C3S
+source .venv/bin/activate
+
+
+VARIABLES DISPONIBLES
+--------------------------------------------------------------------
+
+prec   precipitacion total
+t2m    temperatura a 2 m
+u10    viento zonal a 10 m
+v10    viento meridional a 10 m
+ssrd   radiacion solar superficial
+
+Se escriben seguidas, separadas por espacio, despues de --variables.
+Para varios meses de precipitacion se usa --leads (ej. --leads 1-6).
+
+
+VARIAS VARIABLES
+--------------------------------------------------------------------
+
+# Precipitacion y temperatura
+python -m nimbus_c3s descargar --modo forecast --variables prec t2m --leads 1-3
+
+# Precipitacion, temperatura y viento
+python -m nimbus_c3s descargar --modo forecast --variables prec t2m u10 v10 --leads 1-3
+
+# Las cinco variables
+python -m nimbus_c3s descargar --modo forecast --variables prec t2m u10 v10 ssrd --leads 1
+
+
+GUION PARA LA PRUEBA EN VIVO
+--------------------------------------------------------------------
+
+1. Ver que se va a pedir, sin descargar (instantaneo)
+
+python -m nimbus_c3s descargar --modo forecast --variables prec t2m --dry-run
+
+
+2. Primera descarga real, la mas pequena (precipitacion, JMA, 1 mes, Colombia)
+
+python -m nimbus_c3s descargar --modo forecast --sistemas jma --variables prec --init-anio 2026 --init-mes 10 --leads 1 --area 15 -82 -5 -66 --salida data/demo
+
+
+3. Los tres sistemas con precipitacion (criterio Sprint 1: 3 de 3 sistemas via API)
+
+python -m nimbus_c3s descargar --modo forecast --variables prec --init-anio 2026 --init-mes 10 --leads 1-3 --area 15 -82 -5 -66 --salida data/demo
+
+
+4. Reanudable: repetir el paso 3 (todo debe salir "ya existe, se omite")
+
+python -m nimbus_c3s descargar --modo forecast --variables prec --init-anio 2026 --init-mes 10 --leads 1-3 --area 15 -82 -5 -66 --salida data/demo
+
+
+5. Validacion: forecast que JMA no tiene (marzo 2026), debe salir un WARNING
+
+python -m nimbus_c3s descargar --modo forecast --sistemas jma --variables prec --init-anio 2026 --init-mes 3 --leads 1 --dry-run
+
+
+6. Hindcast corto de precipitacion (3 anios)
+
+python -m nimbus_c3s descargar --modo hindcast --sistemas meteo_france --variables prec --init-mes 10 --hindcast 2018-2020 --leads 1-3 --area 15 -82 -5 -66 --salida data/demo
+
+
+7. Mostrar los resultados
+
+find data/demo -type f | sort
+tail -n 3 data/demo/manifiesto_descargas.jsonl
+
+
+CONSEJOS PARA LA DEMO
+--------------------------------------------------------------------
+
+- Correr el paso 2 un rato antes: la cola del CDS puede tardar varios
+  minutos. Si ya esta descargado, en vivo se muestra el paso 4.
+- --area 15 -82 -5 -66 recorta sobre Colombia para que los archivos
+  sean pequenos. En produccion se quita y baja global, como la
+  referencia del IDEAM.
+- Mientras se espera, mostrar el estado en:
+  https://cds.climate.copernicus.eu/requests
+- No correr en vivo la descarga completa (sin --area, hindcast
+  1993-2020): son 24 peticiones.

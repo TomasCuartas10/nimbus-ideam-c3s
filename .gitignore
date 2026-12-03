@@ -1,0 +1,27 @@
+# Entorno y temporales
+.venv/
+__pycache__/
+*.part
+logs/
+
+# Credenciales: NUNCA al repositorio
+.cdsapirc
+.env
+
+# Datos (pesados; se regeneran con la herramienta)
+data/
+nmme/
+*.npz
+*.zip
+
+# Material interno del IDEAM y del equipo (no publicar)
+referencia/
+kit_equipo_nimbus/
+skill_estaciones.json
+
+# Notas personales del agente
+CLAUDE.md
+
+# Documentos internos (no publicar)
+ESTADO_Y_TRASPASO.md
+docs/Nimbus_Informe_Tecnico_Final.pdf
